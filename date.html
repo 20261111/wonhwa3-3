@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3-3 날짜 조사</title>
+<meta name="description" content="2026 원화중 3학년 3반 날짜 조사">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #fff8ef;
+    --card: #ffffff;
+    --ink: #2b2118;
+    --muted: #8a7b6c;
+    --line: #eadfce;
+    --accent: #ff7a1a;
+    --accent-ink: #ffffff;
+    --accent-soft: #fff0e2;
+    --chicken: #f2a33a;
+    --yeop: #e8362f;
+    --ok: #1f9d55;
+    --err: #d93025;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    min-height: 100dvh;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 120px; }
+  header { text-align: center; margin: 8px 0 18px; }
+  header .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  header h1 { font-size: 24px; font-weight: 900; margin: 10px 0 4px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .progress { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+
+  .card { background: var(--card); border-radius: 20px; padding: 22px 18px; box-shadow: 0 6px 24px rgba(80,50,20,.08); }
+  .step-label { font-size: 13px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+  .card h2 { font-size: 21px; margin: 0 0 16px; letter-spacing: -0.4px; }
+
+  label.field { display: block; font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+  input[type=text], input[type=tel] {
+    width: 100%; font: inherit; font-size: 18px; padding: 14px 14px; border-radius: 14px;
+    border: 2px solid var(--line); background: #fff; color: var(--ink); outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  .field-gap { height: 14px; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .error { color: var(--err); font-size: 14px; margin-top: 10px; min-height: 1em; }
+
+  .options { display: grid; gap: 10px; }
+  .options.two { grid-template-columns: 1fr 1fr; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    font: inherit; font-size: 17px; font-weight: 500; color: var(--ink);
+    background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 15px 16px; cursor: pointer;
+    transition: border-color .15s, background .15s, transform .05s;
+  }
+  .opt:active { transform: scale(.98); }
+  .opt .check { font-size: 20px; line-height: 1; color: var(--accent); }
+  .opt .emoji { font-size: 24px; line-height: 1; }
+  .opt .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .opt.selected { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .opt.big { flex-direction: column; justify-content: center; text-align: center; padding: 26px 10px; font-size: 20px; font-weight: 900; }
+  .opt.big .emoji { font-size: 44px; }
+  .opt.big.chicken.selected { border-color: var(--chicken); background: #fff4e0; }
+  .opt.big.yeop.selected { border-color: var(--yeop); background: #ffe9e7; }
+  .other-input { margin-top: 10px; }
+
+  .summary { border: 2px dashed var(--line); border-radius: 16px; padding: 6px 16px; }
+  .summary .row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+  .summary .row:last-child { border-bottom: none; }
+  .summary .k { color: var(--muted); flex-shrink: 0; }
+  .summary .v { font-weight: 700; text-align: right; word-break: keep-all; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, rgba(255,248,239,0)); padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .bar .inner { max-width: 480px; margin: 0 auto; display: flex; gap: 10px; }
+  .btn { font: inherit; font-size: 17px; font-weight: 700; border: none; border-radius: 16px; padding: 16px; cursor: pointer; }
+  .btn.primary { flex: 1; background: var(--accent); color: var(--accent-ink); }
+  .btn.primary:disabled { opacity: .4; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); min-width: 92px; }
+
+  .done { text-align: center; padding: 10px 0; }
+  .done .big-emoji { font-size: 64px; }
+  .done h2 { margin: 8px 0; }
+  .done p { color: var(--muted); margin: 0 0 18px; line-height: 1.6; }
+  .warn { background: #fff3cd; color: #7a5b00; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .date-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .date-row:last-child { border-bottom: none; }
+  .date-row .day { flex: 1; font-size: 17px; font-weight: 700; }
+  .date-row .day .dow { color: var(--muted); font-weight: 500; }
+  .tog { font: inherit; font-size: 15px; font-weight: 700; border: 2px solid var(--line); background: #fff; color: var(--muted); border-radius: 12px; padding: 10px 12px; cursor: pointer; min-width: 74px; }
+  .tog.on.ok { border-color: var(--ok); background: #e6f6ec; color: var(--ok); }
+  .tog.on.no { border-color: var(--err); background: #fdeceb; color: var(--err); }
+  .quick { display: flex; gap: 8px; margin-bottom: 8px; }
+  .quick button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+  textarea { width: 100%; font: inherit; font-size: 16px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); outline: none; resize: vertical; min-height: 120px; color: var(--ink); }
+  textarea:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">2026 원화중 3-3</span>
+    <h1>📅 날짜 조사</h1>
+    <p>수업 끝나고 언제가 좋은지 골라 주세요</p>
+  </header>
+  <div class="progress"><div id="progress"></div></div>
+  <main class="card" id="card"></main>
+</div>
+<div class="bar" id="bar"><div class="inner">
+  <button class="btn ghost" id="back">이전</button>
+  <button class="btn primary" id="next">다음</button>
+</div></div>
+
+<script>
+/* ================== 설정 ================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTFZMPWJSTJRzMrixpiCqzd0ksnDUxGV7X8EQlt7-7knlbd1uSfNq0oaNpftC-LurN/exec";
+
+// 후보일 (apps-script/Code.gs 의 DATES 와 같아야 함)
+const DATES = ["12/15(화)", "12/16(수)", "12/18(금)", "12/21(월)", "12/22(화)", "12/23(수)", "12/24(목)"];
+const NO_BEST = "가능한 날 없음";
+
+/* ================== 상태 ================== */
+const blank = () => ({ id: "", name: "", avail: {}, best: "", note: "" });
+let S = blank();
+let stepIdx = 0, submitting = false;
+try { const saved = JSON.parse(localStorage.getItem("date33") || "null"); if (saved) S = Object.assign(blank(), saved); } catch (e) {}
+const save = () => { try { localStorage.setItem("date33", JSON.stringify(S)); } catch (e) {} };
+const STEPS = ["who", "dates", "best", "note", "confirm"];
+
+const $card = document.getElementById("card"), $next = document.getElementById("next"), $back = document.getElementById("back"), $bar = document.getElementById("bar");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const okDays = () => DATES.filter(d => S.avail[d] === "가능");
+const split = d => { const m = d.match(/^(.*)(\(.\))$/); return m ? `${esc(m[1])} <span class="dow">${esc(m[2])}</span>` : esc(d); };
+
+function render() {
+  const step = STEPS[stepIdx], total = STEPS.length;
+  document.getElementById("progress").style.width = ((stepIdx + 1) / total * 100) + "%";
+  const label = `<div class="step-label">STEP ${stepIdx + 1} / ${total}</div>`;
+  let html = "";
+  if (step === "who") {
+    html = `${label}<h2>누구인가요?</h2>
+      <label class="field" for="id">학번 (5자리)</label>
+      <input type="tel" id="id" inputmode="numeric" maxlength="5" value="${esc(S.id)}">
+      <div class="field-gap"></div>
+      <label class="field" for="name">이름</label>
+      <input type="text" id="name" maxlength="10" value="${esc(S.name)}">
+      <div class="hint">같은 학번으로 다시 제출하면 마지막 제출만 반영돼요.</div>`;
+  } else if (step === "dates") {
+    html = `${label}<h2>날짜마다 가능한지 골라요</h2>
+      <div class="hint" style="margin:-8px 0 12px">수업 끝나고 바로 하는 기준이에요. 모든 날짜를 골라야 다음으로 넘어가요.</div>
+      <div class="quick"><button data-all="가능">전부 ⭕</button><button data-all="불가">전부 ❌</button></div>
+      ${DATES.map(d => `<div class="date-row"><span class="day">${split(d)}</span>
+        <button class="tog ok ${S.avail[d] === "가능" ? "on" : ""}" data-d="${esc(d)}" data-v="가능">⭕ 가능</button>
+        <button class="tog no ${S.avail[d] === "불가" ? "on" : ""}" data-d="${esc(d)}" data-v="불가">❌ 불가</button></div>`).join("")}`;
+  } else if (step === "best") {
+    const days = okDays();
+    if (days.length === 0) S.best = NO_BEST;
+    else if (!days.includes(S.best)) S.best = "";
+    html = `${label}<h2>가장 좋은 날은?</h2>` + (days.length === 0
+      ? `<p class="hint" style="font-size:15px">가능한 날이 없어요. 다음으로 넘어가서 특이사항에 사정을 적어 주세요.</p>`
+      : `<div class="hint" style="margin:-8px 0 14px">⭕ 고른 날 중에서 하나만</div><div class="options">` +
+        days.map(d => `<button class="opt ${S.best === d ? "selected" : ""}" data-best="${esc(d)}"><span>${esc(d)}</span></button>`).join("") + `</div>`);
+  } else if (step === "note") {
+    html = `${label}<h2>특이사항 (선택)</h2>
+      <textarea id="note" maxlength="300" placeholder="예) 18일 학원 있어서 4시까지만 가능">${esc(S.note)}</textarea>
+      <div class="hint">없으면 비워 두고 다음을 눌러요.</div>`;
+  } else if (step === "confirm") {
+    const rows = [["학번", esc(S.id)], ["이름", esc(S.name)]]
+      .concat(DATES.map(d => [esc(d), S.avail[d] === "가능" ? "⭕" : "❌"]))
+      .concat([["가장 좋은 날", esc(S.best)], ["특이사항", S.note.trim() ? esc(S.note.trim()) : "없음"]]);
+    html = `${label}<h2>이대로 제출할까요?</h2>
+      <div class="summary">${rows.map(([k, v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("")}</div>
+      <div class="error" id="err"></div>`;
+  }
+  $card.innerHTML = html;
+  $bar.style.display = "";
+  $back.style.visibility = stepIdx === 0 ? "hidden" : "visible";
+  $next.innerHTML = step === "confirm" ? "제출하기" : "다음";
+  $next.disabled = !canNext(step);
+
+  $card.querySelectorAll(".tog").forEach(b => b.addEventListener("click", () => { S.avail[b.dataset.d] = b.dataset.v; save(); render(); }));
+  $card.querySelectorAll("[data-all]").forEach(b => b.addEventListener("click", () => { DATES.forEach(d => S.avail[d] = b.dataset.all); save(); render(); }));
+  $card.querySelectorAll("[data-best]").forEach(b => b.addEventListener("click", () => { S.best = b.dataset.best; save(); stepIdx++; render(); scrollTo(0, 0); }));
+  const bind = (id, key, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("input", () => { S[key] = fn ? fn(el) : el.value; save(); $next.disabled = !canNext(step); }); };
+  bind("id", "id", el => (el.value = el.value.replace(/\D/g, "").slice(0, 5)));
+  bind("name", "name");
+  bind("note", "note");
+}
+
+function canNext(step) {
+  switch (step) {
+    case "who": return /^\d{5}$/.test(S.id) && S.name.trim().length >= 2;
+    case "dates": return DATES.every(d => S.avail[d] === "가능" || S.avail[d] === "불가");
+    case "best": return okDays().length === 0 || okDays().includes(S.best);
+    case "note": return true;
+    case "confirm": return !submitting;
+  }
+  return false;
+}
+
+$back.addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; render(); } });
+$next.addEventListener("click", () => {
+  const step = STEPS[stepIdx];
+  if (!canNext(step)) return;
+  if (step === "who" && !/^3\d{4}$/.test(S.id) && !confirm(`학번이 ${S.id} 맞나요?`)) return;
+  if (step === "confirm") return submit();
+  stepIdx++; render(); scrollTo(0, 0);
+});
+
+async function submit() {
+  submitting = true;
+  $next.disabled = true;
+  $next.innerHTML = '<span class="spinner"></span>제출 중...';
+  const avail = {};
+  DATES.forEach(d => avail[d] = S.avail[d]);
+  const body = JSON.stringify({ type: "date", id: S.id, name: S.name.trim(), avail, best: S.best, note: S.note.trim() });
+  let ok = false;
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body });
+    const data = await res.json();
+    ok = !!data.ok;
+    if (!ok) throw new Error(data.error || "unknown");
+  } catch (e) {
+    try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body }); ok = true; } catch (e2) { ok = false; }
+  }
+  submitting = false;
+  if (ok) return showDone();
+  render();
+  document.getElementById("err").textContent = "제출에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+}
+
+function showDone() {
+  document.getElementById("progress").style.width = "100%";
+  $bar.style.display = "none";
+  const days = okDays();
+  $card.innerHTML = `<div class="done"><div class="big-emoji">📅</div><h2>제출 완료!</h2>
+    <p><b>${esc(S.id)} ${esc(S.name)}</b><br>가능: ${days.length ? esc(days.join(", ")) : "없음"}<br>가장 좋은 날: ${esc(S.best)}<br><br>바꾸고 싶으면 다시 제출하면 돼요.<br>마지막 제출만 반영됩니다.</p>
+    <button class="btn ghost" id="again" style="width:100%">다시 고르기</button></div>`;
+  document.getElementById("again").addEventListener("click", () => { stepIdx = 1; render(); scrollTo(0, 0); });
+}
+
+render();
+</script>
+</body>
+</html>

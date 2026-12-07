@@ -26,3 +26,14 @@
 
 ## 메뉴 수정
 `index.html` 위쪽 `BRANDS`, `CHICKEN_MENU`, `DRINKS`, `YEOP_MENU`, `YEOP_SPICY`, `YEOP_TOP`, `YEOP_SIDE`, `COOLPIS` 목록을 고치면 됩니다.
+
+---
+
+# 날짜 조사 (`date.html`)
+
+주소: `https://20261111.github.io/wonhwa3-3/date.html`
+
+- 학번·이름 → 날짜마다 ⭕가능/❌불가 → 가장 좋은 날 1개 → 특이사항(선택) → 제출
+- 후보일: 12/15(화), 16(수), 18(금), 21(월), 22(화), 23(수), 24(목) (14일·17일 제외)
+- 같은 Apps Script/시트를 쓰며 "날짜" 탭(학번별 마지막 제출)과 "날짜기록" 탭(전체 기록)에 저장
+- 후보일을 바꾸려면 `date.html` 과 `apps-script/Code.gs` 의 `DATES` 를 똑같이 고친 뒤 Apps Script를 새 버전으로 배포
