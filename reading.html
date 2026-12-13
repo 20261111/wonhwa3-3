@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>독서 활동 기록지</title>
+<meta name="description" content="2026 원화중 3학년 독서 활동 기록지 온라인 제출">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #dde3ea;
+    --accent: #2f6fde;
+    --accent-soft: #e8f0fd;
+    --ok: #1f9d55;
+    --err: #d93025;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif; min-height: 100dvh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 120px; }
+  header { text-align: center; margin: 8px 0 18px; }
+  header .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  header h1 { font-size: 24px; font-weight: 900; margin: 10px 0 4px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .card { background: var(--card); border-radius: 18px; padding: 20px 18px; box-shadow: 0 4px 18px rgba(20,40,80,.06); margin-bottom: 14px; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
+  .card h2 .num { color: var(--accent); font-weight: 900; }
+  .card .desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; }
+  .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+  @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
+  label.field { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; color: var(--muted); }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 150px; line-height: 1.6; }
+  .invalid { border-color: var(--err) !important; }
+  .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .meta .cnt.low { color: var(--err); }
+  .ex { background: #f8fafc; border-left: 3px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+  .ex b { color: var(--ink); font-weight: 500; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, rgba(243,246,250,0)); padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .bar .inner { max-width: 640px; margin: 0 auto; }
+  .saved { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; min-height: 1em; }
+  .btn { font: inherit; font-size: 17px; font-weight: 700; border: none; border-radius: 14px; padding: 16px; cursor: pointer; width: 100%; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .error { color: var(--err); font-size: 14px; text-align: center; margin-bottom: 8px; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .done { text-align: center; }
+  .done .big { font-size: 60px; }
+  .done h2 { justify-content: center; font-size: 22px; margin: 6px 0 10px; }
+  .done p { color: var(--muted); line-height: 1.7; margin: 0 0 16px; }
+  .done .btn + .btn { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag">2026 원화중 3학년</span>
+    <h1>📚 독서 활동 기록지</h1>
+    <p>쓰는 내용은 이 기기에 자동 저장돼요.<br>다 쓰고 맨 아래 <b>제출하기</b>를 눌러 주세요.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2>👤 학생 정보</h2>
+      <div class="grid">
+        <div><label class="field" for="ban">반</label>
+          <select id="ban"><option value="">선택</option></select></div>
+        <div><label class="field" for="bun">번</label>
+          <input id="bun" type="tel" inputmode="numeric" maxlength="2" placeholder="번호"></div>
+        <div><label class="field" for="name">이름</label>
+          <input id="name" type="text" maxlength="10" placeholder="이름"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">1</span> 책 제목 및 저자</h2>
+      <div class="ex">(예시) 『죽음의 수용소에서』(빅터 프랭클)</div>
+      <div class="grid2">
+        <div><label class="field" for="title">책 제목</label>
+          <input id="title" type="text" maxlength="100" placeholder="책 제목 입력"></div>
+        <div><label class="field" for="author">저자</label>
+          <input id="author" type="text" maxlength="60" placeholder="저자 입력"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span> 책의 핵심 개념 중 주목한 부분</h2>
+      <div class="ex">(예시) <b>인간의 존엄성과 의미 중심 치료 개념에 주목함.</b></div>
+      <textarea id="focus" maxlength="2000" placeholder="책에서 가장 인상 깊었던 개념이나 내용, 그 이유를 써 주세요."></textarea>
+      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="focus"></span></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span> 관심 분야 또는 전공과의 연결</h2>
+      <div class="ex">(예시) <b>심리학에서 인간 내면의 동기를 이해하는 것이 중요하다고 느낌.</b></div>
+      <textarea id="link" maxlength="2000" placeholder="내 관심 분야·희망 진로와 어떻게 연결되는지 써 주세요."></textarea>
+      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="link"></span></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">4</span> 추가 탐구 활동 또는 사고의 변화</h2>
+      <div class="ex">(예시) <b>이후 로고테라피 이론에 대한 자료 탐색을 진행함.</b><br>
+        (예시) <b>유튜브 심리학 채널을 통해 로고테라피 이론을 조사함.</b><br>
+        (예시) <b>인간 심리를 탐구하고자 또래 상담 동아리 활동에 참여함.</b></div>
+      <textarea id="further" maxlength="2000" placeholder="책을 읽은 뒤 더 찾아본 것, 해 본 활동, 생각이 바뀐 점을 써 주세요."></textarea>
+      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="further"></span></div>
+    </section>
+  </form>
+</div>
+
+<div class="bar" id="bar"><div class="inner">
+  <div class="error" id="err"></div>
+  <div class="saved" id="saved"></div>
+  <button class="btn primary" id="submit" type="button">제출하기</button>
+</div></div>
+
+<script>
+/* ================== 설정 ================== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTFZMPWJSTJRzMrixpiCqzd0ksnDUxGV7X8EQlt7-7knlbd1uSfNq0oaNpftC-LurN/exec";
+const CLASS_COUNT = 10;   // 3학년 반 수
+const MIN_LEN = 30;       // 서술 칸 최소 글자 수
+const KEY = "reading3";
+
+/* ================== 준비 ================== */
+const FIELDS = ["ban", "bun", "name", "title", "author", "focus", "link", "further"];
+const LONG = ["focus", "link", "further"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+for (let i = 1; i <= CLASS_COUNT; i++) $("ban").insertAdjacentHTML("beforeend", `<option value="${i}">${i}반</option>`);
+document.querySelectorAll(".min").forEach(el => el.textContent = MIN_LEN);
+
+const val = id => $(id).value.trim();
+const len = id => val(id).replace(/\s/g, "").length;
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (d) FIELDS.forEach(f => { if (d[f] != null) $(f).value = d[f]; });
+  } catch (e) {}
+}
+let saveTimer;
+function save() {
+  const d = {}; FIELDS.forEach(f => d[f] = $(f).value);
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+  clearTimeout(saveTimer);
+  $("saved").textContent = "✓ 자동 저장됨";
+  saveTimer = setTimeout(() => $("saved").textContent = "", 1500);
+}
+function counts() {
+  LONG.forEach(f => {
+    const el = document.querySelector(`.cnt[data-for="${f}"]`), n = len(f);
+    el.textContent = `${n}자`;
+    el.classList.toggle("low", n < MIN_LEN);
+  });
+}
+
+FIELDS.forEach(f => $(f).addEventListener("input", () => {
+  if (f === "bun") $(f).value = $(f).value.replace(/\D/g, "").slice(0, 2);
+  $(f).classList.remove("invalid");
+  $("err").textContent = "";
+  counts(); save();
+}));
+
+/* ================== 제출 ================== */
+function check() {
+  const problems = [];
+  const bad = (f, msg) => { $(f).classList.add("invalid"); problems.push([f, msg]); };
+  if (!val("ban")) bad("ban", "반을 골라 주세요.");
+  const bun = Number(val("bun"));
+  if (!(bun >= 1 && bun <= 40)) bad("bun", "번호를 확인해 주세요.");
+  if (val("name").length < 2) bad("name", "이름을 써 주세요.");
+  if (!val("title")) bad("title", "책 제목을 써 주세요.");
+  if (!val("author")) bad("author", "저자를 써 주세요.");
+  LONG.forEach((f, i) => { if (len(f) < MIN_LEN) bad(f, `${i + 2}번 칸을 ${MIN_LEN}자 이상 써 주세요.`); });
+  if (problems.length) {
+    $("err").textContent = problems[0][1];
+    $(problems[0][0]).scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => $(problems[0][0]).focus({ preventScroll: true }), 300);
+    return false;
+  }
+  return true;
+}
+
+let submitting = false;
+$("submit").addEventListener("click", async () => {
+  if (submitting || !check()) return;
+  const id = "3" + String(val("ban")).padStart(2, "0") + String(Number(val("bun"))).padStart(2, "0");
+  if (!confirm(`${val("ban")}반 ${Number(val("bun"))}번 ${val("name")}\n『${val("title")}』\n\n이대로 제출할까요?`)) return;
+
+  submitting = true;
+  const $b = $("submit");
+  $b.disabled = true;
+  $b.innerHTML = '<span class="spinner"></span>제출 중...';
+  const body = JSON.stringify({
+    type: "reading", id, name: val("name"), title: val("title"), author: val("author"),
+    focus: val("focus"), link: val("link"), further: val("further")
+  });
+  let ok = false;
+  try {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body });
+    const data = await res.json();
+    ok = !!data.ok;
+    if (!ok) throw new Error(data.error || "unknown");
+  } catch (e) {
+    try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body }); ok = true; } catch (e2) { ok = false; }
+  }
+  submitting = false;
+  $b.disabled = false;
+  $b.textContent = "제출하기";
+  if (ok) return showDone();
+  $("err").textContent = "제출에 실패했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (쓴 내용은 저장돼 있어요)";
+});
+
+function showDone() {
+  $("bar").style.display = "none";
+  $("form").style.display = "none";
+  const box = document.createElement("section");
+  box.className = "card done";
+  box.innerHTML = `<div class="big">✅</div><h2>제출 완료!</h2>
+    <p><b>${esc(val("ban"))}반 ${Number(val("bun"))}번 ${esc(val("name"))}</b><br>『${esc(val("title"))}』(${esc(val("author"))})<br><br>
+    고치고 싶으면 수정해서 다시 제출하면 돼요.<br>같은 책은 마지막 제출만 반영됩니다.</p>
+    <button class="btn ghost" id="edit">내용 고치기</button>
+    <button class="btn ghost" id="newbook">다른 책 새로 쓰기</button>`;
+  document.querySelector(".wrap").appendChild(box);
+  scrollTo(0, 0);
+  const back = () => { box.remove(); $("form").style.display = ""; $("bar").style.display = ""; scrollTo(0, 0); };
+  $("edit").addEventListener("click", back);
+  $("newbook").addEventListener("click", () => {
+    ["title", "author", ...LONG].forEach(f => $(f).value = "");
+    save(); counts(); back();
+  });
+}
+
+load(); counts();
+</script>
+</body>
+</html>

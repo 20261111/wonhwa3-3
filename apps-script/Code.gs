@@ -8,6 +8,10 @@
  * 날짜 조사 (date.html, type: "date")
  * - "날짜" 시트: 학번마다 한 줄 (마지막 제출로 덮어씀)
  * - "날짜기록" 시트: 모든 제출 기록
+ *
+ * 독서 활동 기록지 (reading.html, type: "reading")
+ * - "독서" 시트: 학번 + 책 제목마다 한 줄 (같은 책을 다시 내면 덮어씀, 다른 책은 새 줄)
+ * - "독서기록" 시트: 모든 제출 기록
  */
 
 const MENU_HEADERS = ["학번", "이름", "파", "치킨 브랜드", "치킨 메뉴", "뼈/순살", "음료", "엽떡 메뉴", "엽떡 맵기", "제출 시각", "제출 횟수"];
@@ -15,6 +19,8 @@ const MENU_HEADERS = ["학번", "이름", "파", "치킨 브랜드", "치킨 메
 // 날짜 조사 후보일 (date.html 의 DATES 와 같아야 함)
 const DATES = ["12/15(화)", "12/16(수)", "12/18(금)", "12/21(월)", "12/22(화)", "12/23(수)", "12/24(목)"];
 const DATE_HEADERS = ["학번", "이름"].concat(DATES, ["가장 좋은 날", "가능한 날 수", "특이사항", "제출 시각", "제출 횟수"]);
+
+const READING_HEADERS = ["학번", "이름", "반", "번", "책 제목", "저자", "핵심 개념 중 주목한 부분", "관심 분야·전공과의 연결", "추가 탐구 활동·사고의 변화", "제출 시각", "제출 횟수"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -28,7 +34,14 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const now = new Date();
 
-    if (d.type === "date") {
+    if (d.type === "reading") {
+      const t = (v, n) => safe(String(v || "").trim().slice(0, n));
+      const title = t(d.title, 100);
+      if (!title) return json({ ok: false, error: "책 제목 없음" });
+      const row = [id, name, Number(id.slice(1, 3)), Number(id.slice(3, 5)), title, t(d.author, 60),
+        t(d.focus, 2000), t(d.link, 2000), t(d.further, 2000), now];
+      upsert(ss, "독서", "독서기록", READING_HEADERS, id, row, 4); // 학번 + 책 제목(5번째 칸)으로 구분
+    } else if (d.type === "date") {
       const avail = d.avail || {};
       const marks = DATES.map(k => avail[k] === "가능" ? "⭕" : (avail[k] === "불가" ? "❌" : ""));
       const okCount = marks.filter(m => m === "⭕").length;
@@ -47,7 +60,8 @@ function doPost(e) {
 }
 
 // 기록 시트에 한 줄 추가 + 응답 시트에서 같은 학번 줄을 덮어쓰거나 새로 추가
-function upsert(ss, sheetName, logName, headers, id, row) {
+// extraKey: 학번 외에 같은 줄인지 판단할 칸 번호(0부터). 없으면 학번만으로 판단
+function upsert(ss, sheetName, logName, headers, id, row, extraKey) {
   const sheet = getSheet(ss, sheetName, headers);
   const log = getSheet(ss, logName, headers);
   log.appendRow(row);
@@ -56,8 +70,13 @@ function upsert(ss, sheetName, logName, headers, id, row) {
   const last = sheet.getLastRow();
   let target = -1;
   if (last > 1) {
-    const ids = sheet.getRange(2, 1, last - 1, 1).getDisplayValues();
-    for (let i = 0; i < ids.length; i++) if (ids[i][0] === id) { target = i + 2; break; }
+    const vals = sheet.getRange(2, 1, last - 1, width).getDisplayValues();
+    const norm = v => String(v).replace(/\s+/g, "").replace(/^'/, "");
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i][0] !== id) continue;
+      if (extraKey != null && norm(vals[i][extraKey]) !== norm(row[extraKey])) continue;
+      target = i + 2; break;
+    }
   }
   if (target > 0) {
     const count = Number(sheet.getRange(target, width).getValue()) || 1;
@@ -70,7 +89,7 @@ function upsert(ss, sheetName, logName, headers, id, row) {
 }
 
 function doGet() {
-  return json({ ok: true, msg: "3-3 조사 서버 작동 중", version: 2 });
+  return json({ ok: true, msg: "3-3 조사 서버 작동 중", version: 3 });
 }
 
 function getSheet(ss, name, headers) {
@@ -82,6 +101,11 @@ function getSheet(ss, name, headers) {
     sh.setFrozenRows(1);
   }
   return sh;
+}
+
+// =, +, -, @ 로 시작하는 글이 수식으로 바뀌지 않게
+function safe(s) {
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 function json(obj) {
