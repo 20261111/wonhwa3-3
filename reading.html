@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>독서 활동 기록지</title>
-<meta name="description" content="2026 원화중 3학년 독서 활동 기록지 온라인 제출">
+<meta name="description" content="2026 원화중 3학년 3반 독서 활동 기록지 온라인 제출">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
@@ -33,7 +33,7 @@
   .card h2 .num { color: var(--accent); font-weight: 900; }
   .card .desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
   .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
   @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
   label.field { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; color: var(--muted); }
@@ -67,17 +67,15 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="tag">2026 원화중 3학년</span>
+    <span class="tag">2026 원화중 3-3</span>
     <h1>📚 독서 활동 기록지</h1>
     <p>쓰는 내용은 이 기기에 자동 저장돼요.<br>다 쓰고 맨 아래 <b>제출하기</b>를 눌러 주세요.</p>
   </header>
 
   <form id="form" novalidate>
     <section class="card">
-      <h2>👤 학생 정보</h2>
+      <h2>👤 학생 정보 <span style="font-size:13px;color:var(--muted);font-weight:500">3학년 3반</span></h2>
       <div class="grid">
-        <div><label class="field" for="ban">반</label>
-          <select id="ban"><option value="">선택</option></select></div>
         <div><label class="field" for="bun">번</label>
           <input id="bun" type="tel" inputmode="numeric" maxlength="2" placeholder="번호"></div>
         <div><label class="field" for="name">이름</label>
@@ -100,14 +98,14 @@
       <h2><span class="num">2</span> 책의 핵심 개념 중 주목한 부분</h2>
       <div class="ex">(예시) <b>인간의 존엄성과 의미 중심 치료 개념에 주목함.</b></div>
       <textarea id="focus" maxlength="2000" placeholder="책에서 가장 인상 깊었던 개념이나 내용, 그 이유를 써 주세요."></textarea>
-      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="focus"></span></div>
+      <div class="meta"><span></span><span class="cnt" data-for="focus"></span></div>
     </section>
 
     <section class="card">
       <h2><span class="num">3</span> 관심 분야 또는 전공과의 연결</h2>
       <div class="ex">(예시) <b>심리학에서 인간 내면의 동기를 이해하는 것이 중요하다고 느낌.</b></div>
       <textarea id="link" maxlength="2000" placeholder="내 관심 분야·희망 진로와 어떻게 연결되는지 써 주세요."></textarea>
-      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="link"></span></div>
+      <div class="meta"><span></span><span class="cnt" data-for="link"></span></div>
     </section>
 
     <section class="card">
@@ -116,7 +114,7 @@
         (예시) <b>유튜브 심리학 채널을 통해 로고테라피 이론을 조사함.</b><br>
         (예시) <b>인간 심리를 탐구하고자 또래 상담 동아리 활동에 참여함.</b></div>
       <textarea id="further" maxlength="2000" placeholder="책을 읽은 뒤 더 찾아본 것, 해 본 활동, 생각이 바뀐 점을 써 주세요."></textarea>
-      <div class="meta"><span>최소 <span class="min"></span>자</span><span class="cnt" data-for="further"></span></div>
+      <div class="meta"><span></span><span class="cnt" data-for="further"></span></div>
     </section>
   </form>
 </div>
@@ -130,17 +128,14 @@
 <script>
 /* ================== 설정 ================== */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTFZMPWJSTJRzMrixpiCqzd0ksnDUxGV7X8EQlt7-7knlbd1uSfNq0oaNpftC-LurN/exec";
-const CLASS_COUNT = 10;   // 3학년 반 수
-const MIN_LEN = 30;       // 서술 칸 최소 글자 수
+const BAN = 3;            // 3학년 3반
 const KEY = "reading3";
 
 /* ================== 준비 ================== */
-const FIELDS = ["ban", "bun", "name", "title", "author", "focus", "link", "further"];
+const FIELDS = ["bun", "name", "title", "author", "focus", "link", "further"];
 const LONG = ["focus", "link", "further"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-for (let i = 1; i <= CLASS_COUNT; i++) $("ban").insertAdjacentHTML("beforeend", `<option value="${i}">${i}반</option>`);
-document.querySelectorAll(".min").forEach(el => el.textContent = MIN_LEN);
 
 const val = id => $(id).value.trim();
 const len = id => val(id).replace(/\s/g, "").length;
@@ -163,7 +158,6 @@ function counts() {
   LONG.forEach(f => {
     const el = document.querySelector(`.cnt[data-for="${f}"]`), n = len(f);
     el.textContent = `${n}자`;
-    el.classList.toggle("low", n < MIN_LEN);
   });
 }
 
@@ -178,13 +172,12 @@ FIELDS.forEach(f => $(f).addEventListener("input", () => {
 function check() {
   const problems = [];
   const bad = (f, msg) => { $(f).classList.add("invalid"); problems.push([f, msg]); };
-  if (!val("ban")) bad("ban", "반을 골라 주세요.");
   const bun = Number(val("bun"));
   if (!(bun >= 1 && bun <= 40)) bad("bun", "번호를 확인해 주세요.");
   if (val("name").length < 2) bad("name", "이름을 써 주세요.");
   if (!val("title")) bad("title", "책 제목을 써 주세요.");
   if (!val("author")) bad("author", "저자를 써 주세요.");
-  LONG.forEach((f, i) => { if (len(f) < MIN_LEN) bad(f, `${i + 2}번 칸을 ${MIN_LEN}자 이상 써 주세요.`); });
+  LONG.forEach((f, i) => { if (!len(f)) bad(f, `${i + 2}번 칸을 써 주세요.`); });
   if (problems.length) {
     $("err").textContent = problems[0][1];
     $(problems[0][0]).scrollIntoView({ behavior: "smooth", block: "center" });
@@ -197,8 +190,8 @@ function check() {
 let submitting = false;
 $("submit").addEventListener("click", async () => {
   if (submitting || !check()) return;
-  const id = "3" + String(val("ban")).padStart(2, "0") + String(Number(val("bun"))).padStart(2, "0");
-  if (!confirm(`${val("ban")}반 ${Number(val("bun"))}번 ${val("name")}\n『${val("title")}』\n\n이대로 제출할까요?`)) return;
+  const id = "3" + String(BAN).padStart(2, "0") + String(Number(val("bun"))).padStart(2, "0");
+  if (!confirm(`${BAN}반 ${Number(val("bun"))}번 ${val("name")}\n『${val("title")}』\n\n이대로 제출할까요?`)) return;
 
   submitting = true;
   const $b = $("submit");
@@ -230,7 +223,7 @@ function showDone() {
   const box = document.createElement("section");
   box.className = "card done";
   box.innerHTML = `<div class="big">✅</div><h2>제출 완료!</h2>
-    <p><b>${esc(val("ban"))}반 ${Number(val("bun"))}번 ${esc(val("name"))}</b><br>『${esc(val("title"))}』(${esc(val("author"))})<br><br>
+    <p><b>${BAN}반 ${Number(val("bun"))}번 ${esc(val("name"))}</b><br>『${esc(val("title"))}』(${esc(val("author"))})<br><br>
     고치고 싶으면 수정해서 다시 제출하면 돼요.<br>같은 책은 마지막 제출만 반영됩니다.</p>
     <button class="btn ghost" id="edit">내용 고치기</button>
     <button class="btn ghost" id="newbook">다른 책 새로 쓰기</button>`;
