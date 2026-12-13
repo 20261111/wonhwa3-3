@@ -95,21 +95,21 @@
     </section>
 
     <section class="card">
-      <h2><span class="num">2</span> 책의 핵심 개념 중 주목한 부분</h2>
+      <h2><span class="num">2</span> 책의 핵심 개념 중 주목한 부분 <span style="font-size:12px;color:var(--muted);font-weight:500">(선택)</span></h2>
       <div class="ex">(예시) <b>인간의 존엄성과 의미 중심 치료 개념에 주목함.</b></div>
       <textarea id="focus" maxlength="2000" placeholder="책에서 가장 인상 깊었던 개념이나 내용, 그 이유를 써 주세요."></textarea>
       <div class="meta"><span></span><span class="cnt" data-for="focus"></span></div>
     </section>
 
     <section class="card">
-      <h2><span class="num">3</span> 관심 분야 또는 전공과의 연결</h2>
+      <h2><span class="num">3</span> 관심 분야 또는 전공과의 연결 <span style="font-size:12px;color:var(--muted);font-weight:500">(선택)</span></h2>
       <div class="ex">(예시) <b>심리학에서 인간 내면의 동기를 이해하는 것이 중요하다고 느낌.</b></div>
       <textarea id="link" maxlength="2000" placeholder="내 관심 분야·희망 진로와 어떻게 연결되는지 써 주세요."></textarea>
       <div class="meta"><span></span><span class="cnt" data-for="link"></span></div>
     </section>
 
     <section class="card">
-      <h2><span class="num">4</span> 추가 탐구 활동 또는 사고의 변화</h2>
+      <h2><span class="num">4</span> 추가 탐구 활동 또는 사고의 변화 <span style="font-size:12px;color:var(--muted);font-weight:500">(선택)</span></h2>
       <div class="ex">(예시) <b>이후 로고테라피 이론에 대한 자료 탐색을 진행함.</b><br>
         (예시) <b>유튜브 심리학 채널을 통해 로고테라피 이론을 조사함.</b><br>
         (예시) <b>인간 심리를 탐구하고자 또래 상담 동아리 활동에 참여함.</b></div>
@@ -177,7 +177,6 @@ function check() {
   if (val("name").length < 2) bad("name", "이름을 써 주세요.");
   if (!val("title")) bad("title", "책 제목을 써 주세요.");
   if (!val("author")) bad("author", "저자를 써 주세요.");
-  LONG.forEach((f, i) => { if (!len(f)) bad(f, `${i + 2}번 칸을 써 주세요.`); });
   if (problems.length) {
     $("err").textContent = problems[0][1];
     $(problems[0][0]).scrollIntoView({ behavior: "smooth", block: "center" });
